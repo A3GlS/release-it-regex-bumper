@@ -36,7 +36,7 @@ if ( nodeVersion[0] < minimumVersionForRegisterSupport.major ||
 }
 
 if ( process.argv.indexOf( '--coverage' ) > 0 ) {
-	parameters.unshift( 'c8', 'node' );
+	parameters.unshift( 'c8', 'npx' );
 }
 
 const matchExpressions = process.argv.map(
