@@ -89,6 +89,61 @@ inside the regular expression patterns as needed in JSON strings (double the bac
 example, the pattern `\d+` needs to be written as `"\\d+"` inside JSON.
 
 
+## Examples ##
+
+### Update the copyright year ###
+
+For a line such as `Copyright (c) 2024 Example Contributors` in `README.md`, replace only the year with
+the current year. The pattern begins at the start of the line, and `${1}` preserves the copyright prefix.
+
+```json
+{
+    "plugins": {
+        "@j-ulrich/release-it-regex-bumper": {
+            "out": {
+                "file": "README.md",
+                "search": {
+                    "pattern": "^(Copyright \\(c\\) )\\d{4}(?= )",
+                    "flags": "m"
+                },
+                "replace": "${1}{{now:yyyy}}",
+                "strict": "errorIfNoMatch"
+            }
+        }
+    }
+}
+```
+
+`errorIfNoMatch` reports a missing copyright line as an error but allows a release in the same year to
+continue if the value is already correct (with a warning).
+
+### Update a release date in a changelog ###
+
+Suppose `CHANGELOG.md` already has a heading such as `## [1.2.3] - 2024-01-01` before the plugin runs.
+Use `{{newVersion}}` to match the heading for the new version only, then replace its date with today's
+date using `{{now:yyyy-MM-dd}}`. Headings for older releases are left unchanged.
+
+```json
+{
+    "plugins": {
+        "@j-ulrich/release-it-regex-bumper": {
+            "out": {
+                "file": "CHANGELOG.md",
+                "search": {
+                    "pattern": "^(## \\[{{newVersion}}\\] - )\\d{4}-\\d{2}-\\d{2}$",
+                    "flags": "m"
+                },
+                "replace": "${1}{{now:yyyy-MM-dd}}",
+                "strict": "errorIfNoMatch"
+            }
+        }
+    }
+}
+```
+
+This example updates a heading that already exists; it does not create a changelog entry. If the
+expected heading is missing, the plugin reports an error rather than updating another release.
+
 ## Configuration Options ##
 
 > ℹ️ **Note:**    
